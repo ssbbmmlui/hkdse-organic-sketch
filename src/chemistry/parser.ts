@@ -184,11 +184,11 @@ function parseParent(parent: string, asAcid: boolean): ParentInfo {
 
   const hit = (re: RegExp): RegExpMatchArray | null => s.match(re)
 
-  let m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)ene?-${LOCANTS}-(?:di|tri|tetra)ol$`))
+  let m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)ene?-${LOCANTS}-(?:di|tri|tetra)ol$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), hydroxyls: parseLocants(m[3]) }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)ene?-${LOCANTS}-ol$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)ene?-${LOCANTS}-ol$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), hydroxyls: parseLocants(m[3]) }
   }
@@ -200,7 +200,7 @@ function parseParent(parent: string, asAcid: boolean): ParentInfo {
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), hydroxyls: parseLocants(m[3]) }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)ene?-${LOCANTS}-one$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)ene?-${LOCANTS}-one$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), carbonyls: parseLocants(m[3]) }
   }
@@ -208,11 +208,11 @@ function parseParent(parent: string, asAcid: boolean): ParentInfo {
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), carbonyls: parseLocants(m[3]) }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)ene?-${LOCANTS}-(?:di|tri|tetra)amine$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)ene?-${LOCANTS}-(?:di|tri|tetra)amine$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), amines: parseLocants(m[3]) }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)ene?-${LOCANTS}-amine$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)ene?-${LOCANTS}-amine$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), amines: parseLocants(m[3]) }
   }
@@ -232,7 +232,7 @@ function parseParent(parent: string, asAcid: boolean): ParentInfo {
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), carbonyls: [1] }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)enedioic$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)enedioic$`))
   if (m) {
     if (!asAcid) throw new NameError('Missing “acid”', '烯二酸名稱應以 acid 結尾，例如 octa-3,5-dienedioic acid。')
     const info = stemOf(m[1])
@@ -244,20 +244,20 @@ function parseParent(parent: string, asAcid: boolean): ParentInfo {
     const info = stemOf(m[1])
     return { ...info, ...empty(), doubleBonds: parseLocants(m[2]), carboxyls: [1, info.chainLength] }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)enoic$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)enoic$`))
   if (m) {
     if (!asAcid) throw new NameError('Missing “acid”', '烯酸名稱應以 acid 結尾，例如 octa-3,5-dienoic acid。')
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), carboxyls: [1] }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)enamide$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)enamide$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), amides: [1] }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)enal$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)enal$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), carbonyls: [1] }
   }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri|tetra)enoate$`))
+  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-(?:di|tri)enoate$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]), carboxyls: [1] }
   }
@@ -271,10 +271,6 @@ function parseParent(parent: string, asAcid: boolean): ParentInfo {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]) }
   }
   m = hit(new RegExp(`^${STEM}a-${LOCANTS}-triene$`))
-  if (m) {
-    return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]) }
-  }
-  m = hit(new RegExp(`^${STEM}a-${LOCANTS}-tetraene$`))
   if (m) {
     return { ...stemOf(m[1]), ...empty(), doubleBonds: parseLocants(m[2]) }
   }
