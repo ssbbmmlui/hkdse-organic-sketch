@@ -60,4 +60,45 @@ describe('Chinese IUPAC names from the textbook', () => {
     expect(() => fromIupacName('辛-1,3,5,7-四烯')).toThrow(NameError)
     expect(() => fromIupacName('丁-1-醛')).toThrow(NameError)
   })
+
+  it('rejects 丁-1-二烯 and other multiplier/locant mismatches', () => {
+    const invalid = [
+      '丁-1-二烯',
+      '丁-1,3-烯',
+      '己-1,3-三烯',
+      '己-1,3,5-二烯',
+      '丁-1-二醇',
+      '丙-1,2-醇',
+      '丙-1,2-三醇',
+      '丁-1-三醇',
+      '戊-2-二酮',
+      '戊-2,4-酮',
+      '丁-1-二胺',
+      '丙-1,3-胺',
+      '2-二甲基丙烷',
+      '2,2,3-四甲基戊烷',
+      '1-二氯乙烷',
+      '1,2-三氯乙烷',
+    ]
+    for (const name of invalid) {
+      expect(() => fromIupacName(name), name).toThrow(NameError)
+    }
+    expect(() => fromIupacName('丁-1-二烯')).toThrow(/二烯/)
+  })
+
+  it('still accepts valid Chinese names with matching or omitted locants', () => {
+    expect(formula('丁-1-烯')).toBe(formula('but-1-ene'))
+    expect(formula('丁-1,3-二烯')).toBe('C4H6')
+    expect(formula('己-1,3,5-三烯')).toBe('C6H8')
+    expect(formula('丁二酸')).toBe(formula('butanedioic acid'))
+    expect(formula('乙二醇')).toBe(formula('ethane-1,2-diol'))
+    expect(formula('丙-1,2,3-三醇')).toBe('C3H8O3')
+    expect(formula('2,2-二甲基丙烷')).toBe('C5H12')
+    expect(formula('四氯甲烷')).toBe('CCl4')
+    expect(formula('2,2,3,3-四甲基戊烷')).toBe('C9H20')
+    expect(formula('戊-2,4-二酮')).toBe('C5H8O2')
+    expect(formula('丙-1,3-二胺')).toBe('C3H10N2')
+    expect(formula('己二醛')).toBe('C6H10O2')
+    expect(chineseNameToEnglish('乙二醇')).toBe('ethane-1,2-diol')
+  })
 })
