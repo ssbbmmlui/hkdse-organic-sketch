@@ -581,6 +581,52 @@ describe('formula layout', () => {
     expect(locantX(right, 1)).toBeGreaterThan(locantX(right, 6))
   })
 
+  it('draws tetrahalomethane skeletal formulae as a cross', () => {
+    for (const name of [
+      'tetrachloromethane',
+      'tetrabromomethane',
+      'tetrafluoromethane',
+      'tetraiodomethane',
+    ]) {
+      const mol = fromIupacName(name)
+      const pos = layoutSkeletal(mol)
+      const carbon = pos.get(mol.chain[0])!
+      const halogens = mol.atoms.filter((a) => a.el !== 'C' && a.el !== 'H')
+      expect(halogens).toHaveLength(4)
+      const dirs = halogens.map((a) => {
+        const p = pos.get(a.id)!
+        return { dx: Math.round(p.x - carbon.x), dy: Math.round(p.y - carbon.y) }
+      })
+      expect(dirs).toEqual(
+        expect.arrayContaining([
+          { dx: 0, dy: -34 },
+          { dx: 34, dy: 0 },
+          { dx: 0, dy: 34 },
+          { dx: -34, dy: 0 },
+        ]),
+      )
+      const structural = layoutStructural(mol)
+      const sc = structural.get(mol.chain[0])!
+      const structuralDirs = halogens.map((a) => {
+        const p = structural.get(a.id)!
+        return { left: p.x < sc.x, right: p.x > sc.x, up: p.y < sc.y, down: p.y > sc.y }
+      })
+      expect(structuralDirs.filter((d) => d.up && !d.left && !d.right)).toHaveLength(1)
+      expect(structuralDirs.filter((d) => d.down && !d.left && !d.right)).toHaveLength(1)
+      expect(structuralDirs.filter((d) => d.left && !d.up && !d.down)).toHaveLength(1)
+      expect(structuralDirs.filter((d) => d.right && !d.up && !d.down)).toHaveLength(1)
+    }
+  })
+
+  it('leaves trichloromethane skeletal halogens on the existing upward fan', () => {
+    const mol = fromIupacName('trichloromethane')
+    const pos = layoutSkeletal(mol)
+    const carbon = pos.get(mol.chain[0])!
+    const chlorines = mol.atoms.filter((a) => a.el === 'Cl').map((a) => pos.get(a.id)!)
+    expect(chlorines).toHaveLength(3)
+    expect(chlorines.every((p) => p.y < carbon.y)).toBe(true)
+  })
+
   it('mirrors the skeletal chain when fromRight is set', () => {
     const mol = fromIupacName('hex-1-ene')
     const left = layoutSkeletal(mol)

@@ -151,6 +151,20 @@ export function compactAlkylGroups(mol: Molecule): CompactAlkyl[] {
   return groups
 }
 
+const HALOGENS = new Set(['F', 'Cl', 'Br', 'I'])
+
+/** CX₄: one carbon with four identical halogens, drawn as a skeletal cross. */
+export function tetrahalomethaneHalogens(mol: Molecule): number[] | null {
+  if (mol.chain.length !== 1) return null
+  const atoms = atomMap(mol.atoms)
+  const halogenIds = neighborsOf(mol.chain[0], mol.bonds)
+    .map((n) => n.other)
+    .filter((id) => HALOGENS.has(atoms.get(id)!.el))
+  if (halogenIds.length !== 4) return null
+  const kinds = new Set(halogenIds.map((id) => atoms.get(id)!.el))
+  return kinds.size === 1 ? halogenIds : null
+}
+
 /** Hydrogens of –CHO that must appear in the skeletal formula. */
 export function aldehydeHydrogenIds(mol: Molecule): Set<number> {
   const atoms = atomMap(mol.atoms)
@@ -364,6 +378,17 @@ export function layoutSkeletal(mol: Molecule, bond = 34): Map<number, Point> {
     }
     assigned.add(id)
   })
+
+  const tetrahalo = tetrahalomethaneHalogens(mol)
+  if (tetrahalo) {
+    const carbon = pos.get(mol.chain[0])!
+    const cross: Dir[] = ['N', 'E', 'S', 'W']
+    tetrahalo.forEach((id, i) => {
+      const v = VEC[cross[i]]
+      pos.set(id, { x: carbon.x + v.x * bond, y: carbon.y + v.y * bond })
+      assigned.add(id)
+    })
+  }
 
   const placePolar = (parent: number, child: number, angle: number, length: number) => {
     const p = pos.get(parent)!
