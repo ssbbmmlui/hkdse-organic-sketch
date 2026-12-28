@@ -68,6 +68,9 @@ describe('HKDSE IUPAC parser', () => {
     expect(formula('but-3-en-1-ol')).toBe('C4H8O')
     expect(formula('penta-1,4-dien-3-ol')).toBe('C5H8O')
     expect(formula('penta-1,4-diene-3-ol')).toBe('C5H8O')
+    expect(formula('hepta-2,4-dien-1-ol')).toBe('C7H12O')
+    expect(formula('buta-1,3-dien-1-ol')).toBe('C4H6O')
+    expect(formula('2-bromo-3-chloro-4,5-dimethylhepta-2,4-dien-1-ol')).toBe('C9H14BrClO')
     expect(formula('penta-1,4-diene-2,3-diol')).toBe('C5H8O2')
     expect(parseIupacName('penta-1,4-diene-2,3-diol').hydroxyls).toEqual([2, 3])
     expect(parseIupacName('penta-1,4-diene-2,3-diol').doubleBonds).toEqual([1, 4])
@@ -106,6 +109,9 @@ describe('HKDSE IUPAC parser', () => {
     expect(formula('hex-3-enedioic acid')).toBe('C6H8O4')
     expect(parseIupacName('hex-3-enedioic acid').doubleBonds).toEqual([3])
     expect(parseIupacName('hex-3-enedioic acid').carboxyls).toEqual([1, 6])
+    expect(formula('but-2-enedioic acid')).toBe('C4H4O4')
+    expect(formula('pent-2-enedioic acid')).toBe('C5H6O4')
+    expect(formula('hexa-2,4-dienedioic acid')).toBe('C6H6O4')
     expect(formula('octa-3,5-dienedioic acid')).toBe('C8H10O4')
     expect(parseIupacName('octa-3,5-dienedioic acid').doubleBonds).toEqual([3, 5])
     expect(parseIupacName('octa-3,5-dienedioic acid').carboxyls).toEqual([1, 8])
@@ -127,6 +133,7 @@ describe('HKDSE IUPAC parser', () => {
     expect(formula('but-3-en-1-amine')).toBe('C4H9N')
     expect(formula('butane-1,2-diamine')).toBe('C4H12N2')
     expect(formula('propane-1,2,3-triamine')).toBe('C3H11N3')
+    expect(formula('butane-1,2,4-triamine')).toBe('C4H13N3')
     expect(formula('pentane-1,3,5-triamine')).toBe('C5H15N3')
     expect(formula('pent-2-ene-1,5-diamine')).toBe('C5H12N2')
     expect(series('ethyl ethanoate')).toBe('ester')
@@ -165,6 +172,9 @@ describe('HKDSE IUPAC parser', () => {
       'octa-3-dienoic acid',
       'hexa-3-dienedioic acid',
       'penta-1-dienal',
+      'hepta-2-dien-1-ol',
+      'propane-1,2-triamine',
+      'but-2,3-enedioic acid',
     ]
     for (const name of invalid) {
       expect(() => fromIupacName(name), name).toThrow(NameError)
