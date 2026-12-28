@@ -56,6 +56,7 @@ const CHINESE_TRIVIAL: Record<string, string> = {
   甲酸: 'methanoic acid',
   氯仿: 'trichloromethane',
   異丙醇: 'propan-2-ol',
+  乙二醇: 'ethane-1,2-diol',
 }
 
 const FULLWIDTH_DIGIT: Record<string, string> = {
@@ -96,14 +97,47 @@ function vowelStem(stem: string): string {
   return `${stem}a`
 }
 
+const ZH_MULTIPLIER_COUNT: Record<string, number> = {
+  二: 2,
+  三: 3,
+  四: 4,
+}
+
+function locantTotal(locants: string): number {
+  return locants.split(',').length
+}
+
+function assertChineseLocantCount(locants: string, expected: number, suffix: string, example: string): void {
+  const actual = locantTotal(locants)
+  if (actual !== expected) {
+    throw new NameError(
+      `“${suffix}” needs ${expected} locant${expected === 1 ? '' : 's'}, but the name gives ${actual}. For example, ${example}.`,
+      `「${suffix}」需要 ${expected} 個編號，但名稱寫了 ${actual} 個。例如 ${example}。`,
+    )
+  }
+}
+
 function translatePrefix(token: string): string {
   const m = token.match(/^(?:(\d+(?:,\d+)*)-)?(?:(二|三|四))?(甲基|乙基|丙基|丁基|戊基|己基|庚基|氟|氯|溴|碘)$/)
   if (!m) {
     throw new NameError(`Cannot translate Chinese prefix “${token}”`, `未能識別取代基「${token}」。`)
   }
   const locants = m[1]
-  const mult = m[2] ? MULTIPLIER[m[2]] : ''
-  const sub = SUBSTITUENT[m[3]]
+  const multChar = m[2]
+  const group = m[3]
+  if (locants) {
+    const expected = multChar ? ZH_MULTIPLIER_COUNT[multChar] : 1
+    const suffix = `${multChar ?? ''}${group}`
+    const example =
+      expected === 1
+        ? `2-${group}戊烷`
+        : expected === 4
+          ? `2,2,3,3-${suffix}戊烷`
+          : `${Array.from({ length: expected }, (_, i) => String(i + 2)).join(',')}-${suffix}戊烷`
+    assertChineseLocantCount(locants, expected, suffix, example)
+  }
+  const mult = multChar ? MULTIPLIER[multChar] : ''
+  const sub = SUBSTITUENT[group]
   const body = `${mult}${sub}`
   return locants ? `${locants}-${body}` : body
 }
@@ -127,8 +161,29 @@ function splitPrefixes(name: string): { prefixes: string[]; parent: string } {
   return { prefixes, parent: rest }
 }
 
+function assertChineseParentLocants(parent: string): void {
+  const rules: Array<{ re: RegExp; expected: number; suffix: string; example: string }> = [
+    { re: new RegExp(`-(${LOC})-三烯`), expected: 3, suffix: '三烯', example: '己-1,3,5-三烯' },
+    { re: new RegExp(`-(${LOC})-二烯`), expected: 2, suffix: '二烯', example: '丁-1,3-二烯' },
+    { re: new RegExp(`-(${LOC})-烯`), expected: 1, suffix: '烯', example: '丁-1-烯' },
+    { re: new RegExp(`-(${LOC})-三醇`), expected: 3, suffix: '三醇', example: '丙-1,2,3-三醇' },
+    { re: new RegExp(`-(${LOC})-二醇`), expected: 2, suffix: '二醇', example: '乙-1,2-二醇' },
+    { re: new RegExp(`-(${LOC})-醇`), expected: 1, suffix: '醇', example: '丙-2-醇' },
+    { re: new RegExp(`-(${LOC})-二酮`), expected: 2, suffix: '二酮', example: '戊-2,4-二酮' },
+    { re: new RegExp(`-(${LOC})-酮`), expected: 1, suffix: '酮', example: '戊-2-酮' },
+    { re: new RegExp(`-(${LOC})-二胺`), expected: 2, suffix: '二胺', example: '丙-1,3-二胺' },
+    { re: new RegExp(`-(${LOC})-胺`), expected: 1, suffix: '胺', example: '丙-1-胺' },
+  ]
+  for (const rule of rules) {
+    const m = parent.match(rule.re)
+    if (m) assertChineseLocantCount(m[1], rule.expected, rule.suffix, rule.example)
+  }
+}
+
 function translateParent(parent: string, asAcid: boolean): string {
   let m: RegExpMatchArray | null
+
+  assertChineseParentLocants(parent)
 
   if (parent === '乙烯') return 'ethene'
   if (parent === '丙烯') return 'propene'

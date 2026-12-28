@@ -56,6 +56,99 @@ function parseLocants(s: string): number[] {
   return s.split(',').map((n) => Number(n))
 }
 
+function locantCountError(
+  enSuffix: string,
+  zhSuffix: string,
+  expected: number,
+  actual: number,
+  exampleEn: string,
+  exampleZh: string,
+): never {
+  throw new NameError(
+    `“${enSuffix}” needs ${expected} locant${expected === 1 ? '' : 's'}, but the name gives ${actual}. For example, ${exampleEn}.`,
+    `「${zhSuffix}」需要 ${expected} 個編號，但名稱寫了 ${actual} 個。例如 ${exampleZh}。`,
+  )
+}
+
+function assertLocantCount(
+  actual: number,
+  expected: number,
+  enSuffix: string,
+  zhSuffix: string,
+  exampleEn: string,
+  exampleZh: string,
+): void {
+  if (actual !== expected) {
+    locantCountError(enSuffix, zhSuffix, expected, actual, exampleEn, exampleZh)
+  }
+}
+
+/** Require that each suffix multiplier matches the number of locants actually parsed. */
+function assertParentLocantCounts(parent: string, info: ParentInfo): void {
+  if (/trien/.test(parent)) {
+    assertLocantCount(info.doubleBonds.length, 3, 'triene', '三烯', 'hexa-1,3,5-triene', '己-1,3,5-三烯')
+  } else if (/dien/.test(parent)) {
+    const en = /dienedioic/.test(parent)
+      ? 'dienedioic acid'
+      : /dienoic/.test(parent)
+        ? 'dienoic acid'
+        : /dienamide/.test(parent)
+          ? 'dienamide'
+          : /dienal/.test(parent)
+            ? 'dienal'
+            : /dienoate/.test(parent)
+              ? 'dienoate'
+              : 'diene'
+    assertLocantCount(info.doubleBonds.length, 2, en, '二烯', 'buta-1,3-diene', '丁-1,3-二烯')
+  } else if (
+    /ene/.test(parent) ||
+    /en-/.test(parent) ||
+    /enal$/.test(parent) ||
+    /enamide$/.test(parent) ||
+    /enoic$/.test(parent) ||
+    /enoate$/.test(parent) ||
+    /enedioic$/.test(parent)
+  ) {
+    assertLocantCount(info.doubleBonds.length, 1, 'ene', '烯', 'but-1-ene', '丁-1-烯')
+  }
+
+  if (/tetraol/.test(parent)) {
+    assertLocantCount(info.hydroxyls.length, 4, 'tetraol', '四醇', 'butane-1,2,3,4-tetraol', '丁-1,2,3,4-四醇')
+  } else if (/triol/.test(parent)) {
+    assertLocantCount(info.hydroxyls.length, 3, 'triol', '三醇', 'propane-1,2,3-triol', '丙-1,2,3-三醇')
+  } else if (/diol/.test(parent)) {
+    assertLocantCount(info.hydroxyls.length, 2, 'diol', '二醇', 'ethane-1,2-diol', '乙-1,2-二醇')
+  } else if (/ol/.test(parent)) {
+    assertLocantCount(info.hydroxyls.length, 1, 'ol', '醇', 'propan-2-ol', '丙-2-醇')
+  }
+
+  if (/dial/.test(parent)) {
+    assertLocantCount(info.carbonyls.length, 2, 'dial', '二醛', 'hexanedial', '己二醛')
+  } else if (/dione/.test(parent)) {
+    assertLocantCount(info.carbonyls.length, 2, 'dione', '二酮', 'pentane-2,4-dione', '戊-2,4-二酮')
+  } else if (/one/.test(parent)) {
+    assertLocantCount(info.carbonyls.length, 1, 'one', '酮', 'pentan-2-one', '戊-2-酮')
+  } else if (/al$/.test(parent)) {
+    assertLocantCount(info.carbonyls.length, 1, 'al', '醛', 'ethanal', '乙醛')
+  }
+
+  if (/tetraamine/.test(parent)) {
+    assertLocantCount(info.amines.length, 4, 'tetraamine', '四胺', 'butane-1,2,3,4-tetraamine', '丁-1,2,3,4-四胺')
+  } else if (/triamine/.test(parent)) {
+    assertLocantCount(info.amines.length, 3, 'triamine', '三胺', 'propane-1,2,3-triamine', '丙-1,2,3-三胺')
+  } else if (/diamine/.test(parent)) {
+    assertLocantCount(info.amines.length, 2, 'diamine', '二胺', 'propane-1,3-diamine', '丙-1,3-二胺')
+  } else if (/amine/.test(parent)) {
+    assertLocantCount(info.amines.length, 1, 'amine', '胺', 'propan-1-amine', '丙-1-胺')
+  }
+
+  if (/dioic/.test(parent)) {
+    assertLocantCount(info.carboxyls.length, 2, 'dioic acid', '二酸', 'butanedioic acid', '丁二酸')
+  } else if (/oic/.test(parent)) {
+    assertLocantCount(info.carboxyls.length, 1, 'oic acid', '酸', 'ethanoic acid', '乙酸')
+  }
+}
+
 function isLocants(token: string): boolean {
   return /^\d+(,\d+)*$/.test(token)
 }
@@ -173,6 +266,12 @@ function stemOf(stem: string): { stem: string; chainLength: number } {
 }
 
 function parseParent(parent: string, asAcid: boolean): ParentInfo {
+  const info = readParent(parent, asAcid)
+  assertParentLocantCounts(parent, info)
+  return info
+}
+
+function readParent(parent: string, asAcid: boolean): ParentInfo {
   let s = parent
   const empty = (): Omit<ParentInfo, 'stem' | 'chainLength'> => ({
     doubleBonds: [],

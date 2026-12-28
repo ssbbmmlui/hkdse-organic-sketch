@@ -144,4 +144,50 @@ describe('HKDSE IUPAC parser', () => {
     expect(() => fromIupacName('penta-1,4-diene-3,4-diol')).toThrow(NameError)
     expect(() => fromIupacName('hex-4-enedioic acid')).toThrow(NameError)
   })
+
+  it('rejects names whose multiplier does not match the locant count', () => {
+    const invalid = [
+      'buta-1-diene',
+      'but-1,3-ene',
+      'hexa-1,3-triene',
+      'hexa-1,3,5-diene',
+      'butane-1-diol',
+      'propan-1,2-ol',
+      '1,2-propanol',
+      'propane-1,2-triol',
+      'pentane-2-dione',
+      'pentan-2,4-one',
+      'butane-1-diamine',
+      'propan-1,3-amine',
+      '2-dimethylpropane',
+      '2,2,3-tetramethylpentane',
+      'penta-1-diene-3-ol',
+      'octa-3-dienoic acid',
+      'hexa-3-dienedioic acid',
+      'penta-1-dienal',
+    ]
+    for (const name of invalid) {
+      expect(() => fromIupacName(name), name).toThrow(NameError)
+    }
+    expect(() => parseIupacName('buta-1-diene')).toThrow(/diene/)
+  })
+
+  it('still accepts valid names whose locants match the multiplier or are omitted', () => {
+    expect(formula('but-1-ene')).toBe('C4H8')
+    expect(formula('buta-1,3-diene')).toBe('C4H6')
+    expect(formula('hexa-1,3,5-triene')).toBe('C6H8')
+    expect(formula('ethane-1,2-diol')).toBe('C2H6O2')
+    expect(formula('propane-1,2,3-triol')).toBe('C3H8O3')
+    expect(formula('butanedioic acid')).toBe('C4H6O4')
+    expect(formula('hexanedial')).toBe('C6H10O2')
+    expect(formula('pentanedione')).toBe('C5H8O2')
+    expect(formula('pentane-2,4-dione')).toBe('C5H8O2')
+    expect(formula('propane-1,3-diamine')).toBe('C3H10N2')
+    expect(formula('2,2-dimethylpropane')).toBe('C5H12')
+    expect(formula('tetrachloromethane')).toBe('CCl4')
+    expect(formula('2,2,3,3-tetramethylpentane')).toBe('C9H20')
+    expect(formula('4-methylpenta-1,3-diene')).toBe('C6H10')
+    expect(formula('penta-1,4-diene-3-ol')).toBe('C5H8O')
+    expect(formula('octa-3,5-dienoic acid')).toBe('C8H12O2')
+  })
 })
