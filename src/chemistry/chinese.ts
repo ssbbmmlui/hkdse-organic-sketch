@@ -171,6 +171,7 @@ function assertChineseParentLocants(parent: string): void {
     { re: new RegExp(`-(${LOC})-醇`), expected: 1, suffix: '醇', example: '丙-2-醇' },
     { re: new RegExp(`-(${LOC})-二酮`), expected: 2, suffix: '二酮', example: '戊-2,4-二酮' },
     { re: new RegExp(`-(${LOC})-酮`), expected: 1, suffix: '酮', example: '戊-2-酮' },
+    { re: new RegExp(`-(${LOC})-三胺`), expected: 3, suffix: '三胺', example: '丙-1,2,3-三胺' },
     { re: new RegExp(`-(${LOC})-二胺`), expected: 2, suffix: '二胺', example: '丙-1,3-二胺' },
     { re: new RegExp(`-(${LOC})-胺`), expected: 1, suffix: '胺', example: '丙-1-胺' },
   ]
@@ -257,13 +258,35 @@ function translateParent(parent: string, asAcid: boolean): string {
   m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-二胺$`))
   if (m) return `${stemOf(m[1])}ane-${m[2]}-diamine`
 
+  m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-三胺$`))
+  if (m) return `${stemOf(m[1])}ane-${m[2]}-triamine`
+
   m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-烯-(${LOC})-醇$`))
   if (m) return `${stemOf(m[1])}-${m[2]}-en-${m[3]}-ol`
+
+  m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-二烯-(${LOC})-醇$`))
+  if (m) return `${vowelStem(stemOf(m[1]))}-${m[2]}-dien-${m[3]}-ol`
 
   m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-烯酸$`))
   if (m) {
     if (!asAcid) throw new NameError('Ene-acid used as ester', '烯酸名稱不應寫成酯。')
     return `${stemOf(m[1])}-${m[2]}-enoic acid`
+  }
+
+  m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-烯二酸$`))
+  if (m) {
+    if (!asAcid) {
+      throw new NameError('Enedioic name used as ester', '烯二酸名稱不應寫成酯。')
+    }
+    return `${stemOf(m[1])}-${m[2]}-enedioic acid`
+  }
+
+  m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-二烯二酸$`))
+  if (m) {
+    if (!asAcid) {
+      throw new NameError('Dienedioic name used as ester', '二烯二酸名稱不應寫成酯。')
+    }
+    return `${vowelStem(stemOf(m[1]))}-${m[2]}-dienedioic acid`
   }
 
   m = parent.match(new RegExp(`^(${STEM_CHAR})-(${LOC})-烯醛$`))
