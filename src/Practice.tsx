@@ -1,7 +1,5 @@
 import { FormEvent, useMemo, useState } from 'react'
 import {
-  DIFFICULTY_META,
-  SERIES_META,
   fromIupacName,
   namesEquivalent,
   nextQuestion,
@@ -11,10 +9,12 @@ import {
   type PracticeQuestion,
 } from './chemistry'
 import { prettyFormula } from './format'
+import { DIFFICULTY_LABEL, SERIES_LABEL, UI, type Lang } from './i18n'
 
 const LEVELS: Difficulty[] = ['easy', 'medium', 'difficult']
 
-export default function Practice() {
+export default function Practice({ lang }: { lang: Lang }) {
+  const t = UI[lang]
   const [difficulty, setDifficulty] = useState<Difficulty>('easy')
   const [question, setQuestion] = useState<PracticeQuestion>(() => nextQuestion('easy'))
   const [answer, setAnswer] = useState('')
@@ -58,13 +58,10 @@ export default function Practice() {
 
   return (
     <section className="practice">
-      <p className="practice-intro">
-        Random HKDSE-scope questions. After you check an answer, the tool shows the preferred name
-        and both formulae.
-      </p>
+      <p className="practice-intro">{t.practiceIntro}</p>
 
       <div className="practice-toolbar">
-        <div className="level-row" role="group" aria-label="Difficulty">
+        <div className="level-row" role="group" aria-label={t.difficulty}>
           {LEVELS.map((level) => (
             <button
               key={level}
@@ -72,19 +69,19 @@ export default function Practice() {
               className={`level-btn ${difficulty === level ? 'active' : ''}`}
               onClick={() => startQuestion(level)}
             >
-              {DIFFICULTY_META[level].label}
+              {DIFFICULTY_LABEL[lang][level].label}
             </button>
           ))}
         </div>
         <p className="score" aria-live="polite">
-          Score {score.right}/{score.asked}
+          {t.score} {score.right}/{score.asked}
         </p>
       </div>
-      <p className="level-blurb">{DIFFICULTY_META[difficulty].blurb}</p>
+      <p className="level-blurb">{DIFFICULTY_LABEL[lang][difficulty].blurb}</p>
 
       <article className="card practice-card">
         <header className="card-head">
-          <h2>{question.view === 'skeletal' ? 'Skeletal formula' : 'Structural formula'}</h2>
+          <h2>{question.view === 'skeletal' ? t.skeletalFormula : t.structuralFormula}</h2>
         </header>
         <div className="canvas" dangerouslySetInnerHTML={{ __html: drawing }} />
         {question.view === 'structural' ? (
@@ -94,7 +91,7 @@ export default function Practice() {
               checked={showNumbers}
               onChange={(e) => setShowNumbers(e.target.checked)}
             />
-            Show carbon numbers
+            {t.showCarbonNumbers}
           </label>
         ) : null}
       </article>
@@ -102,25 +99,25 @@ export default function Practice() {
       <form className="practice-answer" onSubmit={onCheck}>
         {question.kind === 'name' ? (
           <>
-            <label htmlFor="practice-name">IUPAC name</label>
+            <label htmlFor="practice-name">{t.iupacName}</label>
             <div className="row">
               <input
                 id="practice-name"
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
-                placeholder="e.g. hex-1-ene"
+                placeholder={t.placeholder}
                 autoComplete="off"
                 spellCheck={false}
                 disabled={checked}
               />
               <button type="submit" disabled={checked || !answer.trim()}>
-                Check
+                {t.check}
               </button>
             </div>
           </>
         ) : (
           <>
-            <p className="search-label">Homologous series</p>
+            <p className="search-label">{t.homologousSeries}</p>
             <div className="series-choices">
               {question.seriesOptions.map((series) => (
                 <label key={series} className={`choice ${pickedSeries === series ? 'on' : ''}`}>
@@ -132,12 +129,12 @@ export default function Practice() {
                     disabled={checked}
                     onChange={() => setPickedSeries(series)}
                   />
-                  {SERIES_META[series].en}
+                  {SERIES_LABEL[lang][series]}
                 </label>
               ))}
             </div>
             <button type="submit" disabled={checked || !pickedSeries}>
-              Check
+              {t.check}
             </button>
           </>
         )}
@@ -145,29 +142,29 @@ export default function Practice() {
 
       {checked ? (
         <div className={`practice-feedback ${correct ? 'ok' : 'bad'}`} role="status">
-          <strong>{correct ? 'Correct' : 'Not quite'}</strong>
+          <strong>{correct ? t.correct : t.notQuite}</strong>
           <p>
-            Preferred name: <b>{question.item.name}</b>
+            {t.preferredName} <b>{question.item.name}</b>
             {question.kind === 'series' ? (
               <>
                 {' '}
-                · Series: <b>{SERIES_META[mol.parsed.series].en}</b>
+                · {t.seriesLabel} <b>{SERIES_LABEL[lang][mol.parsed.series]}</b>
               </>
             ) : null}
           </p>
           <dl className="facts">
             <div>
-              <dt>Molecular formula</dt>
+              <dt>{t.molecularFormula}</dt>
               <dd>{prettyFormula(mol.formula)}</dd>
             </div>
             <div>
-              <dt>Condensed formula</dt>
+              <dt>{t.condensedFormula}</dt>
               <dd className="condensed">{prettyFormula(mol.condensed)}</dd>
             </div>
           </dl>
           <div className="cards reveal-cards">
             <article className="card">
-              <h2>Structural formula</h2>
+              <h2>{t.structuralFormula}</h2>
               <div
                 className="canvas"
                 dangerouslySetInnerHTML={{
@@ -176,7 +173,7 @@ export default function Practice() {
               />
             </article>
             <article className="card">
-              <h2>Skeletal formula</h2>
+              <h2>{t.skeletalFormula}</h2>
               <div
                 className="canvas"
                 dangerouslySetInnerHTML={{ __html: renderSkeletalSvg(mol, question.fromRight) }}
@@ -188,7 +185,7 @@ export default function Practice() {
 
       <div className="practice-actions">
         <button type="button" className="next-btn" onClick={onNext}>
-          Next question
+          {t.nextQuestion}
         </button>
       </div>
     </section>

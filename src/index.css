@@ -37,6 +37,23 @@ body {
   padding: 36px 0 64px;
 }
 
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lang-btn {
+  border: 1px solid var(--teal);
+  background: #fff;
+  color: var(--teal);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .hero h1 {
   font-family: var(--serif);
   font-size: clamp(1.8rem, 3vw, 2.5rem);

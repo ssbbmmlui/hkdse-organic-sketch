@@ -1,3 +1,4 @@
+import { chineseNameToEnglish, hasChinese } from './chinese'
 import { TRIVIAL_NAMES } from './trivial'
 import {
   ALKYL_CARBONS,
@@ -588,7 +589,7 @@ export function parseIupacName(raw: string): ParsedCompound {
     throw new NameError('Please enter an IUPAC name.', '請輸入化合物的 IUPAC 名稱。')
   }
 
-  let name = normalizeName(inputName)
+  let name = hasChinese(inputName) ? chineseNameToEnglish(inputName) : normalizeName(inputName)
   if (TRIVIAL_NAMES[name]) name = TRIVIAL_NAMES[name]
   rejectForbidden(name)
 
