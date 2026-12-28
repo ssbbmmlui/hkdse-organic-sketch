@@ -108,7 +108,7 @@ export default function Practice() {
                 id="practice-name"
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
-                placeholder="e.g. hex-1-ene"
+                placeholder="e.g. hex-1-ene or 己-1-烯"
                 autoComplete="off"
                 spellCheck={false}
                 disabled={checked}

@@ -91,7 +91,7 @@ export default function App() {
             id="iupac"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. hex-1-ene"
+            placeholder="e.g. hex-1-ene or 己-1-烯"
             autoComplete="off"
             spellCheck={false}
           />
